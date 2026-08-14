@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MQHouse Finance — Bản thử nghiệm</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><img src="assets/mq-logo.png" alt="MQHouse"></div>
+        <div><strong>MQHouse</strong><span>Quản Trị - Kế Toán</span></div>
+      </div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span>Tổng quan</button>
+        <button class="nav-item" data-page="hrDashboard"><span>⌂</span>Tổng quan nhân sự</button>
+        <button class="nav-item" data-page="transactions"><span>⇄</span>Giao dịch</button>
+        <button class="nav-item" data-page="customers"><span>☏</span>Theo dõi khách hàng</button>
+        <button class="nav-item" data-page="people"><span>◎</span>Nhân sự</button>
+        <button class="nav-item" data-page="notifications"><span>!</span>Thông Báo</button>
+        <button class="nav-item" data-page="payroll"><span>₫</span>Bảng lương - KPI Sale</button>
+        <button class="nav-item" data-page="managerPayroll"><span>₫</span>Bảng Lương Quản Lý Team</button>
+        <button class="nav-item" data-page="tracking"><span>₫</span>Theo Dõi Doanh Thu Sale - Lương</button>
+        <button class="nav-item" data-page="teamTracking"><span>▦</span>Theo Dõi Doanh Thu Team - Khu Vực</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span>Cài đặt</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sync-dot"></div>
+        <div><strong>Dữ liệu tháng 06/2026</strong><span>Đã đồng bộ bản mẫu</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div>
+          <p class="eyebrow">HỆ THỐNG QUẢN TRỊ DOANH THU & LƯƠNG</p>
+          <h1 id="pageTitle">Tổng quan điều hành</h1>
+        </div>
+        <div class="top-actions">
+          <label class="period">
+            <span>Kỳ dữ liệu</span>
+            <select id="periodSelect"><option>Tháng 06/2026</option><option selected>Tháng 07/2026</option><option>Tháng 05/2026</option></select>
+          </label>
+          <label class="role-switcher">
+            <span>Xem thử vai trò</span>
+            <select id="roleSelect">
+              <option value="director">Giám đốc</option>
+              <option value="accountant">Kế toán</option>
+              <option value="hr">Hành chính nhân sự</option>
+              <option value="employee">Nhân Viên Sale</option>
+              <option value="teamManager">Quản lý Team</option>
+              <option value="regionManager">Quản lý Khu Vực</option>
+            </select>
+          </label>
+          <button class="logout-top-btn" id="topLogoutBtn" type="button">Đăng xuất</button>
+        </div>
+      </header>
+
+      <section id="content" class="content"></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div><p class="eyebrow">KẾ TOÁN NHẬP LIỆU</p><h2 id="modalTitle">Thêm giao dịch mới</h2></div>
+        <button class="icon-button" id="closeModal">×</button>
+      </div>
+      <form id="transactionForm">
+        <section class="form-section">
+          <div class="form-section-title"><span>01</span><div><strong>Thông tin giao dịch</strong><small>Thông tin chính để kế toán theo dõi tiến độ cọc, GDTC và thu hoa hồng</small></div></div>
+          <div class="form-grid form-grid-3">
+            <label>Loại giao dịch<select name="dealType"><option>Giao dịch cọc</option><option selected>GDTC</option><option>Đã Thu HH</option></select></label>
+            <label>Ngày cọc<input type="date" name="depositDate" value="2026-06-30" required></label>
+            <label>Tên khách hàng<input name="customer" placeholder="Nguyễn Văn A" required></label>
+            <label>Số điện thoại<input name="phone" placeholder="0909 000 000"></label>
+            <label>Dự án<input name="project" placeholder="32ĐS13.QBT" required></label>
+            <label>Quận<input name="district" list="districtOptions" placeholder="Gõ hoặc chọn quận"></label>
+            <label>Mã phòng<input name="room" placeholder="204" required></label>
+            <label>Tiền cọc<input type="number" name="deposit" placeholder="3500000"></label>
+            <label>Giá phòng<input type="number" name="roomPrice" placeholder="6200000"></label>
+            <label>Thời hạn thuê (tháng)<input type="number" name="term" value="12"></label>
+            <label>% hoa hồng<input type="number" name="commissionRate" value="0.5" step="0.1"></label>
+            <label>Hoa hồng dự án<input type="number" name="projectCommission" readonly placeholder="Tự tính = % HH x giá phòng"></label>
+            <label>Ngày GDTC dự kiến<input type="date" name="expectedGdtcDate"></label>
+            <label>Thông tin Chủ Nhà<input name="ownerInfo" placeholder="Tên, SĐT, ghi chú chủ nhà"></label>
+            <label>Mã Sale / Cơ cấu<input name="saleStructure" placeholder="M(A001) + S(B002)"></label>
+          </div>
+        </section>
+        <section class="form-section">
+          <div class="form-section-title"><span>02</span><div><strong>Thông tin Sale</strong><small>Nhập mã nhân viên và hệ số phân bổ; mỗi dòng sẽ tạo một giao dịch độc lập</small></div></div>
+          <div class="allocation-list" id="allocationList">
+            <div class="allocation-row">
+              <label>Mã nhân viên<input name="employeeCode[]"></label>
+              <label>Tên nhân sự<input name="employee[]"></label>
+              <label>Team<input name="team[]"></label>
+              <label>Khu vực<input name="region[]"></label>
+              <label>Hệ số phân bổ<input type="number" name="ratio[]" value="1" min="0" max="1" step="0.1"></label>
+              <label>Doanh thu cọc<input type="number" name="depositRevenue[]" readonly></label>
+              <label>Doanh thu GDTC<input type="number" name="gdtcRevenue[]" readonly></label>
+              <label>VAT<input type="number" name="vat[]" readonly></label>
+              <label>Doanh thu sau VAT<input type="number" name="netRevenue[]" readonly></label>
+              <button type="button" class="icon-button remove-allocation" title="Xóa dòng">×</button>
+            </div>
+          </div>
+          <button type="button" class="allocation-add" id="addAllocation">+ Thêm nhân sự phân bổ</button>
+        </section>
+        <section class="form-section">
+          <div class="form-section-title"><span>03</span><div><strong>Ghi chú kế toán</strong><small>Phần này giữ ngắn để các màn hình khác mình bổ sung sau</small></div></div>
+          <label class="full-field">Ghi chú<textarea name="note" placeholder="Thông tin thu tiền hoặc lưu ý đối soát"></textarea></label>
+        </section>
+        <div class="form-actions"><button type="button" class="btn secondary" id="cancelModal">Hủy</button><button class="btn primary">Lưu giao dịch</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <datalist id="districtOptions"></datalist>
+  <script src="assets/xlsx.full.min.js"></script>
+  <script src="templates/vietinbank-payroll-template.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
