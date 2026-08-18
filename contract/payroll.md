@@ -1,6 +1,6 @@
 # Payroll
 
-Prefix: `/payroll` — Bảng lương & KPI Sale. `month` luôn truyền qua query param.
+Prefix: `/payrolls` — Bảng lương & KPI Sale. `month` luôn truyền qua query param.
 
 - Path param `{id}` = `Employee.id` (khóa kỹ thuật); `payrollDeductions`/`payrollAdvances` lưu theo `Employee.code` nội bộ.
 
@@ -8,7 +8,7 @@ See [types.md](./types.md) for request/response schemas. See [README.md](./READM
 
 ---
 
-## GET /payroll
+## GET /payrolls
 
 Desc: Bảng lương & KPI theo kỳ; mỗi nhân sự một dòng với đầy đủ chỉ tiêu tính lương.
 
@@ -34,7 +34,7 @@ Desc: Bảng lương & KPI theo kỳ; mỗi nhân sự một dòng với đầy 
 **Request:** Query: `month`, `query?`, `team?`, `region?`, `status?` + `page`, `pageSize`
 **Response:** `PayrollResponse`
 
-## POST /payroll/close
+## POST /payrolls/close
 
 Desc: Chốt lương / reset trạng thái lương cho bộ lọc nhân sự của kỳ.
 
@@ -52,7 +52,7 @@ Desc: Chốt lương / reset trạng thái lương cho bộ lọc nhân sự c�
 **Request:** `ClosePayrollRequest`
 **Response:** `PayrollResponse`
 
-## PUT /payroll/employees/{id}/deduction
+## PUT /payrolls/employees/{id}/deduction
 
 Desc: Nhập "Trừ Doanh thu" cho một nhân sự trong kỳ.
 
@@ -65,7 +65,7 @@ Desc: Nhập "Trừ Doanh thu" cho một nhân sự trong kỳ.
 **Request:** Query: `month`; `UpdateDeductionRequest`
 **Response:** `PayrollPersonResponse`
 
-## PUT /payroll/employees/{id}/advance
+## PUT /payrolls/employees/{id}/advances
 
 Desc: Nhập "Ứng lương" cho một nhân sự trong kỳ.
 
@@ -75,10 +75,10 @@ Desc: Nhập "Ứng lương" cho một nhân sự trong kỳ.
 - Lưu vào `payrollAdvances[code]`; ảnh hưởng `incomeBeforeTax = max(0, incomeBeforeAdvance − advance)`.
 - Giá trị âm bị chặn hoặc quy về 0.
 
-**Request:** Query: `month`; `UpdateAdvanceRequest`
+**Request:** Query: `month`; `UpdateAdvancesRequest`
 **Response:** `PayrollPersonResponse`
 
-## GET /payroll/export
+## GET /payrolls/export
 
 Desc: Xuất bảng lương KPI ra file Excel.
 
@@ -91,7 +91,7 @@ Desc: Xuất bảng lương KPI ra file Excel.
 **Request:** Query: `month`
 **Response:** File `.xls`
 
-## GET /payroll/export/vietinbank
+## GET /payrolls/export/vietinbank
 
 Desc: Xuất file lương ngân hàng theo mẫu VietinBank.
 

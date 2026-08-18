@@ -244,3 +244,15 @@ main{min-width:0}.topbar{height:92px;background:#fff;border-bottom:1px solid var
   .transaction-mobile-list .mobile-detail-grid label:nth-child(n+5){display:none}
 }
 
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pagination-info{color:var(--muted);font-size:12px;font-weight:800}
+.pagination-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pagination-nav button{min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pagination-nav button:hover:not(:disabled):not(.active){border-color:var(--gold);color:var(--navy)}
+.pagination-nav button.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.pagination-nav button:disabled{opacity:.45;cursor:not-allowed}
+.pagination-ellipsis{min-width:26px;text-align:center;color:var(--muted);font-size:12px}
+.pagination-size{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:800}
+.pagination-size select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);background:#fff}
+.panel>.pagination,.rank-panel>.pagination{margin:0 18px 16px}
+@media(max-width:760px){.pagination{justify-content:center;text-align:center}.pagination-info{width:100%}.pagination-size{width:100%;justify-content:center}}

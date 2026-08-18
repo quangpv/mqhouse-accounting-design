@@ -23,7 +23,7 @@ See [types.md](./types.md) for data schemas. See [README.md](./README.md) for RB
 
 - Khi `payrollMonthStatus[month]` (hoặc mọi nhân sự trong kỳ) là `Đã chốt lương`/`Đã thanh toán lương` → kỳ bị khóa.
 - Tác động: chặn thêm/sửa/xóa/import giao dịch của kỳ, chặn xác nhận gửi phiếu thu (409).
-- Mở lại: kế toán reset về `Chưa chốt` (xem [payroll.md](./payroll.md) `POST /payroll/close`).
+- Mở lại: kế toán reset về `Chưa chốt` (xem [payroll.md](./payroll.md) `POST /payrolls/close`).
 
 ## Job nền (Background / Cron)
 
@@ -43,7 +43,7 @@ See [types.md](./types.md) for data schemas. See [README.md](./README.md) for RB
   1. **Thiếu thông tin**: giao dịch thiếu ít nhất một trong các trường bắt buộc: Tình trạng, Ngày cọc, Khách hàng, SĐT, Dự án, Quận, Phòng, Giá phòng (> 0), % HH (> 0), Ngày GDTC dự kiến, Mã NV, Nhân sự, Team, Khu vực, Lịch hẹn thanh toán.
   2. **Quá hạn thanh toán > 1 ngày**: `daysLate(paymentDueDate, 1) > 0` và chưa thu hoa hồng.
   3. **Quá hạn báo GDTC 15 ngày**: `daysLate(expectedGdtcDate, 15) > 0` và chưa có `actualGdtcDate`.
-- Truy vấn qua `GET /alerts/transactions` (nhóm bởi kế toán/giám đốc).
+- Truy vấn qua `GET /transactions/alerts` (nhóm bởi kế toán/giám đốc).
 
 ## Import / Export (File mẫu & Template)
 
@@ -67,4 +67,4 @@ See [types.md](./types.md) for data schemas. See [README.md](./README.md) for RB
 
 ## Màn hình kế thừa
 
-- `reconcile` (Đối soát & cảnh báo) là màn hình demo cứng trong prototype, không có điều hướng; chức năng tương đương đang sống tại trang Cảnh báo và banner quá hạn. Khi xây backend, không triển khai như endpoint riêng; dùng `GET /alerts/transactions` + bảng trạng thái kỳ lương.
+- `reconcile` (Đối soát & cảnh báo) là màn hình demo cứng trong prototype, không có điều hướng; chức năng tương đương đang sống tại trang Cảnh báo và banner quá hạn. Khi xây backend, không triển khai như endpoint riêng; dùng `GET /transactions/alerts` + bảng trạng thái kỳ lương.

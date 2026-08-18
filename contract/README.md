@@ -10,13 +10,16 @@ Ngôn ngữ tài liệu: tiếng Việt. Các nhãn cấu trúc (`Desc:`, `**Acc
 |---|---|---|---|
 | Auth | [auth.md](./auth.md) | `/auth` | Đăng nhập, đăng xuất, phiên làm việc |
 | Người dùng | [users.md](./users.md) | `/users` | Quản lý tài khoản người dùng, khóa/mở khóa, reset mật khẩu |
-| Giao dịch | [transactions.md](./transactions.md) | `/transactions`, `/receipts` | CRUD giao dịch, import/export, phiếu thu hoa hồng, xác nhận gửi phiếu thu |
-| Nhân sự | [employees.md](./employees.md) | `/employees` | Hồ sơ nhân sự gốc, KPI, đề xuất/duyệt tăng hệ số lương |
-| Lương Sale | [payroll.md](./payroll.md) | `/payroll` | Bảng lương KPI, chốt lương, khấu trừ/ứng lương, xuất lương |
-| Lương Quản lý | [manager-payroll.md](./manager-payroll.md) | `/manager-payroll`, `/settings/region-profit-transfers` | Lương Team/QLKV, phân bổ lợi nhuận liên khu vực |
+| Giao dịch | [transactions.md](./transactions.md) | `/transactions`, `/receipts` | CRUD giao dịch, import/export, cảnh báo giao dịch, phiếu thu hoa hồng, xác nhận gửi phiếu thu |
+| Nhân sự | [employees.md](./employees.md) | `/employees` | Hồ sơ nhân sự gốc, KPI, tổng quan nhân sự, sinh nhật, theo dõi doanh thu, đề xuất/duyệt tăng hệ số lương |
+| Lương Sale | [payroll.md](./payroll.md) | `/payrolls` | Bảng lương KPI, chốt lương, khấu trừ/ứng lương, xuất lương |
+| Lương Quản lý | [manager-payroll.md](./manager-payroll.md) | `/manager-payrolls`, `/region-transfers` | Lương Team/QLKV, phân bổ lợi nhuận liên khu vực |
 | Khách hàng | [customers.md](./customers.md) | `/customers` | CRM cá nhân của Sale: lead, trạng thái, lịch chăm sóc |
-| Báo cáo | [reports.md](./reports.md) | `/dashboard`, `/reports`, `/tracking`, `/rankings`, `/notifications` | Tổng quan, xếp hạng, theo dõi 12 tháng, thông báo |
-| Cài đặt | [settings.md](./settings.md) | `/settings` | Danh mục team/khu vực, cấu hình KPI, cấu hình lương quản lý |
+| Doanh thu | [revenue.md](./revenue.md) | `/revenues`, `/sales` | Tổng quan doanh thu, doanh thu theo quận/năm/thu tiền, xếp hạng sale |
+| Tôi | [me.md](./me.md) | `/me` | Tổng quan cá nhân, theo dõi doanh thu/lương bản thân, KPI, thành tích, lịch sử hệ số |
+| Team | [teams.md](./teams.md) | `/teams` | Danh mục team, gán quản lý/khu vực, theo dõi doanh thu team |
+| Khu vực | [regions.md](./regions.md) | `/regions` | Danh mục khu vực, gán chủ sở hữu, theo dõi doanh thu khu vực |
+| Cài đặt | [settings.md](./settings.md) | `/settings` | Cấu hình KPI, cấu hình lương quản lý |
 | Kiểu dữ liệu | [types.md](./types.md) | — | Enum, thực thể, request/response types |
 | Hệ thống | [system.md](./system.md) | — | Job nền, chuyển kỳ, khóa kỳ lương, tương tác ngoài HTTP |
 
@@ -64,7 +67,7 @@ Ngôn ngữ tài liệu: tiếng Việt. Các nhãn cấu trúc (`Desc:`, `**Acc
 ### Khóa kỳ lương (Payroll lock cascade)
 
 - Khi kỳ dữ liệu (tháng `YYYY-MM`) có trạng thái `Đã chốt lương` hoặc `Đã thanh toán lương`, **mọi thao tác ghi vào giao dịch của kỳ đó bị chặn**: thêm, sửa, xóa, import, xác nhận gửi phiếu thu.
-- Muốn sửa giao dịch, kế toán phải reset kỳ về `Chưa chốt` trước (xem [payroll.md](./payroll.md) `POST /payroll/close`).
+- Muốn sửa giao dịch, kế toán phải reset kỳ về `Chưa chốt` trước (xem [payroll.md](./payroll.md) `POST /payrolls/close`).
 - Khóa áp dụng cho giao dịch có kỳ hiển thị = tháng của giao dịch (xem [system.md](./system.md) — chuyển kỳ).
 
 ### Quy tắc số học và định dạng
@@ -118,11 +121,12 @@ Quy ước: `Y` = cho phép; `-` = không; `Y*` = chỉ phạm vi của mình (x
 | `PUT /transactions/import` | Y | Y | Y | - | - | - | - | - |
 | `GET /transactions/export` | Y | Y | Y | Y | - | - | Y | - |
 | `GET /receipts` | Y | - | Y | - | - | - | - | - |
-| `POST /transactions/receipt-sent` | Y | - | Y | - | - | - | - | - |
+| `POST /receipts/{id}/send` | Y | - | Y | - | - | - | - | - |
+| `GET /transactions/alerts` | Y | - | Y | - | - | - | - | - |
 | `GET /employees` | Y | Y | - | Y | - | - | - | - |
 | `POST /employees` | Y | Y | - | Y | - | - | - | - |
 | `PATCH /employees/{id}` | Y | Y | - | Y | - | - | - | - |
-| `PATCH /employees/{id}/coef` | Y | Y | - | Y | - | - | - | - |
+| `PATCH /employees/{id}/coefficient` | Y | Y | - | Y | - | - | - | - |
 | `PUT /employees/import` | Y | Y | - | Y | - | - | - | - |
 | `GET /employees/export-accounting` | Y | Y | - | Y | - | - | - | - |
 | `POST /employees/{id}/approve-raise` | Y | Y | - | Y | - | - | - | - |
@@ -130,53 +134,59 @@ Quy ước: `Y` = cho phép; `-` = không; `Y*` = chỉ phạm vi của mình (x
 | `GET /employees/{id}/history` | Y | Y | - | Y | - | - | - | - |
 | `DELETE /employees/{id}` | Y | Y | - | Y | - | - | - | - |
 | `DELETE /employees` | Y | Y | - | Y | - | - | - | - |
-| `GET /payroll` | Y | Y | Y | Y | Y* | Y* | Y* | - |
-| `POST /payroll/close` | Y | Y | Y | - | - | - | - | - |
-| `PUT /payroll/employees/{id}/deduction` | Y | Y | Y | - | - | - | - | - |
-| `PUT /payroll/employees/{id}/advance` | Y | Y | Y | - | - | - | - | - |
-| `GET /payroll/export` | Y | Y | Y | - | - | - | Y | - |
-| `GET /payroll/export/vietinbank` | Y | Y | Y | - | - | - | Y | - |
-| `GET /manager-payroll` | Y | Y | - | - | - | Y | Y | - |
-| `PUT /manager-payroll/teams/{id}/kpi-performance` | Y | Y | - | - | - | - | - | - |
-| `GET /manager-payroll/region` | Y | Y | - | - | - | - | Y | - |
-| `PUT /manager-payroll/region-settings` | Y | Y | - | - | - | - | - | - |
-| `GET /manager-payroll/region-profit-track/{year}` | Y | Y | - | - | - | - | - | - |
-| `POST /settings/region-profit-transfers` | Y | Y | - | - | - | - | - | - |
-| `PUT /settings/region-profit-transfers/{id}` | Y | Y | - | - | - | - | - | - |
-| `DELETE /settings/region-profit-transfers/{id}` | Y | Y | - | - | - | - | - | - |
-| `GET /manager-payroll/export` | Y | Y | - | - | - | - | - | - |
+| `GET /employees/summary` | Y | Y | - | Y | - | - | - | - |
+| `GET /employees/birthdays` | Y | - | - | Y | - | - | - | - |
+| `GET /employees/{id}/revenues` | Y | Y | - | Y | Y* | Y* | Y* | - |
+| `GET /payrolls` | Y | Y | Y | Y | Y* | Y* | Y* | - |
+| `POST /payrolls/close` | Y | Y | Y | - | - | - | - | - |
+| `PUT /payrolls/employees/{id}/deduction` | Y | Y | Y | - | - | - | - | - |
+| `PUT /payrolls/employees/{id}/advances` | Y | Y | Y | - | - | - | - | - |
+| `GET /payrolls/export` | Y | Y | Y | - | - | - | Y | - |
+| `GET /payrolls/export/vietinbank` | Y | Y | Y | - | - | - | Y | - |
+| `GET /manager-payrolls` | Y | Y | - | - | - | Y | Y | - |
+| `PUT /manager-payrolls/teams/{id}/kpi-performance` | Y | Y | - | - | - | - | - | - |
+| `GET /manager-payrolls/regions` | Y | Y | - | - | - | - | Y | - |
+| `PUT /manager-payrolls/regions/{id}/settings` | Y | Y | - | - | - | - | - | - |
+| `GET /manager-payrolls/regions/profit-tracking` | Y | Y | - | - | - | - | - | - |
+| `POST /region-transfers` | Y | Y | - | - | - | - | - | - |
+| `PUT /region-transfers/{id}` | Y | Y | - | - | - | - | - | - |
+| `DELETE /region-transfers/{id}` | Y | Y | - | - | - | - | - | - |
+| `GET /manager-payrolls/export` | Y | Y | - | - | - | - | - | - |
 | `GET /customers` | - | - | - | - | Y | - | - | - |
 | `POST /customers` | - | - | - | - | Y | - | - | - |
 | `PATCH /customers/{id}` | - | - | - | - | Y** | - | - | - |
 | `PUT /customers/{id}/districts` | - | - | - | - | Y** | - | - | - |
 | `DELETE /customers/{id}` | - | - | - | - | Y** | - | - | - |
-| `GET /dashboard/overview` | Y | Y | Y | Y | Y* | Y* | Y* | - |
-| `GET /dashboard/hr` | Y | Y | - | Y | - | - | - | - |
-| `GET /dashboard/employee` | - | - | - | - | Y | - | - | - |
-| `GET /rankings` | Y | Y | Y | Y | - | Y | Y | - |
-| `GET /reports/district-revenue` | Y | Y | - | - | - | - | - | - |
-| `GET /reports/revenue-by-year` | Y | Y | Y | Y | Y* | Y* | Y* | - |
-| `GET /reports/collection-tracking` | Y | Y | Y | Y | - | Y | Y | - |
-| `GET /alerts/transactions` | Y | - | Y | - | - | - | - | - |
-| `GET /tracking/person/{year}` | Y | Y | - | Y | Y* | Y* | Y* | - |
-| `GET /tracking/team-region/{year}` | Y | Y | - | Y | - | Y | Y | - |
-| `GET /notifications/birthdays` | Y | - | - | Y | - | - | - | - |
+| `GET /revenues/summary` | Y | Y | Y | Y | Y* | Y* | Y* | - |
+| `GET /revenues/districts` | Y | Y | - | - | - | - | - | - |
+| `GET /revenues` | Y | Y | Y | Y | Y* | Y* | Y* | - |
+| `GET /revenues/collections` | Y | Y | Y | Y | - | Y | Y | - |
+| `GET /sales/rankings` | Y | Y | Y | Y | - | Y | Y | - |
+| `GET /me/overview` | - | - | - | - | Y | - | - | - |
+| `GET /me/revenues` | Y | Y | - | Y | Y | Y | Y | - |
+| `GET /me/kpi` | - | - | - | - | Y | - | - | - |
+| `GET /me/achievements` | - | - | - | - | Y | - | - | - |
+| `GET /me/salary-history` | - | - | - | - | Y | - | - | - |
+| `GET /teams` | Y | Y | - | Y | - | - | - | - |
+| `POST /teams` | Y | Y | - | Y | - | - | - | - |
+| `DELETE /teams/{id}` | Y | Y | - | Y | - | - | - | - |
+| `PUT /teams/{id}/manager` | Y | Y | - | Y | - | - | - | - |
+| `PUT /teams/{id}/region` | Y | Y | - | Y | - | - | - | - |
+| `GET /teams/{id}/revenues` | Y | Y | - | Y | - | Y | Y | - |
+| `GET /regions` | Y | Y | - | Y | - | - | - | - |
+| `POST /regions` | Y | Y | - | Y | - | - | - | - |
+| `DELETE /regions/{id}` | Y | Y | - | Y | - | - | - | - |
+| `PUT /regions/{id}/owner` | Y | Y | - | Y | - | - | - | - |
+| `GET /regions/{id}/revenues` | Y | Y | - | Y | - | Y | Y | - |
 | `GET /settings` | Y | Y | - | Y | - | - | - | - |
 | `PUT /settings/kpi` | Y | Y | - | Y | - | - | - | - |
 | `PUT /settings/manager-salary` | Y | Y | - | Y | - | - | - | - |
-| `POST /settings/catalogs/teams` | Y | Y | - | Y | - | - | - | - |
-| `DELETE /settings/catalogs/teams/{id}` | Y | Y | - | Y | - | - | - | - |
-| `PUT /settings/teams/{id}/manager` | Y | Y | - | Y | - | - | - | - |
-| `PUT /settings/teams/{id}/region` | Y | Y | - | Y | - | - | - | - |
-| `POST /settings/catalogs/regions` | Y | Y | - | Y | - | - | - | - |
-| `DELETE /settings/catalogs/regions/{id}` | Y | Y | - | Y | - | - | - | - |
-| `PUT /settings/regions/{id}/owner` | Y | Y | - | Y | - | - | - | - |
 
 **Chú thích:**
 - `Y*` = chỉ dữ liệu trong phạm vi của vai trò: `employee` → bản thân (`employeeCode`); `teamManager` → team phụ trách; `regionManager` → khu vực phụ trách.
 - `Y**` = `Owner only`: chỉ nhân viên Sale sở hữu lead (`customer.ownerCode = user.employeeCode`).
 - Cột `ADMIN` phản ánh quyền thực tế của Admin sau khi hoạt động như `director` cộng thêm quyền tài khoản; không có cột riêng cho `admin` vì Admin tự chuyển đổi.
-- `POST /payroll/close`: Kế toán và Giám đốc cùng có thể chốt, nhưng ngữ nghĩa khác nhau (xem [payroll.md](./payroll.md)).
+- `POST /payrolls/close`: Kế toán và Giám đốc cùng có thể chốt, nhưng ngữ nghĩa khác nhau (xem [payroll.md](./payroll.md)).
 
 ## State Machines
 
@@ -249,12 +259,12 @@ Transactions ──(GDTC/Đã Thu HH đã thu)───────────�
 Transactions ──(nhóm KH + dự án + phòng)──────────────────> Receipts (phiếu thu HH) ──> QR thanh toán
 Receipts ──xác nhận gửi──> Transactions.receiptSentDate
 Employees ──(HSL, kpiHistory)──> KPI Review ──duyệt──> Employees.salaryCoef/salaryHistory
-Employees ──(birthDate)──> Notifications (sinh nhật) ──> HR
-Transactions ──(thiếu thông tin / quá hạn)──> Alerts ──> Accountant
-Manager Payroll ──(commonProfit theo khu vực)──> Region Profit Transfers ──điều chỉnh──> Lợi nhuận khu vực nhận
-Region Manager Payroll ──(LN khu vực)──> Profit Tracking (tháng/quý/năm) ──> Thu nhập QLKV
+Employees ──(birthDate)──> Birthdays (`GET /employees/birthdays`) ──> HR
+Transactions ──(thiếu thông tin / quá hạn)──> Alerts (`GET /transactions/alerts`) ──> Accountant
+Manager Payroll ──(commonProfit theo khu vực)──> Region Transfers (`POST /region-transfers`) ──điều chỉnh──> Lợi nhuận khu vực nhận
+Region Manager Payroll ──(LN khu vực)──> Profit Tracking tháng/quý/năm (`GET /manager-payrolls/regions/profit-tracking`) ──> Thu nhập QLKV
 Customers ──(nextFollowDate)──> Follow-up (hôm nay / quá hạn / tuần) ──> Sale
-Settings (teamRegionMap, regionOwnerMap, kpiSettings, managerSalarySettings) ──> ảnh hưởng──> mọi domain
+Settings + Teams/Regions (teamRegionMap, teamManagerMap, regionOwnerMap, kpiSettings, managerSalarySettings) ──> ảnh hưởng──> mọi domain
 ```
 
 ## QA Checklist (trạng thái tài liệu)

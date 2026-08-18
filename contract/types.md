@@ -476,14 +476,14 @@ ApproveRaiseRequest { ids?: string[] }                 // batch: duyệt tăng h
 ```
 ClosePayrollRequest { month: Month, status: PayrollStatus }   // kế toán: "Chưa chốt"/"Đã chốt lương"; giám đốc: "Đã thanh toán lương"
 UpdateDeductionRequest { amount: Money }
-UpdateAdvanceRequest { amount: Money }
+UpdateAdvancesRequest { amount: Money }
 ```
 
 ### ManagerPayroll
 ```
 UpdateKpiPerformanceRequest { performance: Percent }     // mặc định 100; scale lương KPI
 UpdateRegionManagerSettingsRequest {
-  region: string, regionCost?, projectBringCost?, regionProfitRate?, companyProfitRate?,
+  regionCost?, projectBringCost?, regionProfitRate?, companyProfitRate?,
   qlkvRate?, ceoRate?, qlkvSalaryOverride?, ceoShareOverride?, teamManagerTeams?: string[]
 }
 CreateProfitTransferRequest { fromRegion, toRegion, rate: Percent }
@@ -501,7 +501,7 @@ UpdateCustomerDistrictsRequest { districts: string[] }
 ### Settings
 ```
 UpdateKpiSettingsRequest { path: string, value: any }     // dotted path trong KpiSettings; recalc kpiTarget toàn bộ
-UpdateManagerSalaryRequest { rule?: ManagerSalaryRule, rules?: ManagerSalaryRule[] }  // sort theo from
+UpdateManagerSalaryRequest { rule?: ManagerSalaryRule, rules?: ManagerSalaryRule[], companyCost?: Money }  // rules sort theo from; companyCost = chi phí tổng công ty
 CreateCatalogItemRequest { name: string, parentName?: string }   // server cấp id cho catalog item
 UpdateTeamManagerRequest { manager: string }              // mã/ten nhân sự hoặc ""
 UpdateTeamRegionRequest { region: string }                // cascade region cho mọi nhân sự trong team
@@ -569,17 +569,34 @@ SettingsResponse {
 }
 ```
 
-### Reports
+### Revenue
 ```
-OverviewResponse { totals, ranking, districtRevenue?, revenueByYear, collectionTracking, scope }
-RankingListResponse { scope: "company"|"region"|"team", items: [{ name, kpiRevenue, rank }] }
+RevenueSummaryResponse { totals: { depositRevenue, gdtcRevenue, paidGdtcRevenue, kpiRevenue, totalIncome }, scope }
+SalesRankingListResponse { scope: "company"|"region"|"team", items: [{ name, kpiRevenue, rank }] }
 DistrictRevenueResponse { month: Month, districts: [{ district, kpiRevenue, dealCount }] }
 RevenueByYearResponse { year: number, byMonth: Money[12], scope: "company"|"team"|"region"|"self" }
 CollectionTrackingResponse { month: Month, byDate: [{ date: DateKey, amount: Money }], byRoute: [{ route: string, amount: Money }] }
-HrOverviewResponse { hslDistribution, headcountChanges, revenueByRegion, ... }
-EmployeeOverviewResponse { person, kpiBonusInfo, revenueByYear, coefTimeline, achievements, kpiRules }
-TrackingPersonResponse { year, metrics: { kpiRevenue, paidGdtcRevenue, incomeBeforeTax, tax, netIncome }[month 1..12], people: [...] }
-TrackingTeamRegionResponse { year, metrics: { dealCount, depositRevenue, gdtcRevenue, kpiRevenue, paidGdtcRevenue }[month], groups: [...] }
+```
+
+### Me / Nhân sự theo dõi
+```
+MeOverviewResponse { person, kpiBonusInfo, revenueByYear, coefTimeline, achievements, kpiRules }
+MeKpiResponse { kpiBonusInfo, kpiRules }
+MeAchievementsResponse { achievements: [{ month, content, coef }] }
+MeSalaryHistoryResponse { salaryHistory: [{ month, coef, note }] }
+EmployeeSummaryResponse { hslDistribution, headcountChanges, revenueByRegion, ... }
+EmployeeRevenueTrackingResponse { year, metrics: { kpiRevenue, paidGdtcRevenue, incomeBeforeTax, tax, netIncome }[month 1..12], people: [...] }
+GroupRevenueTrackingResponse { year, metrics: { dealCount, depositRevenue, gdtcRevenue, kpiRevenue, paidGdtcRevenue }[month], groups: [...] }
 BirthdayListResponse { month: Month, items: [{ code, name, team, region, birthDate, day, age, isToday, employmentStatus }] }
+```
+
+### Teams & Regions
+```
+TeamListResponse { items: [{ id, name, manager, region }] }
+RegionListResponse { items: [{ id, name, owner }] }
+```
+
+### Alerts
+```
 AlertsResponse { missing: Transaction[], overduePayment: Transaction[], overdueGdtc: Transaction[] }
 ```

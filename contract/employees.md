@@ -26,6 +26,50 @@ Desc: Danh sách hồ sơ nhân sự với các chỉ tiêu KPI/đánh giá.
 **Request:** Query: `query?`, `team?`, `region?`, `status?`, `coef?`, `employmentStatus?` + `page`, `pageSize`
 **Response:** `EmployeeListResponse`
 
+## GET /employees/summary
+
+Desc: Tổng quan nhân sự: phân bổ hệ số lương theo khu vực, biến động nhân sự tháng, doanh thu đã thu theo hệ số lương.
+
+**Access:** Admin, Director, HR
+
+**Rules:**
+- "Biến động nhân sự trong tháng": Tổng, Đang hoạt động, Mới, Nghỉ, Tăng/Giảm HSL, Được cấp mã, Chưa mã.
+- Phân bổ HSL theo khu vực (đếm và %), doanh thu đã thu theo khu vực × hệ số lương.
+- HR đạt cùng nội dung qua màn hình `dashboard` khi vai trò `hr`.
+
+**Request:** Query: `month`, `region?`
+**Response:** `EmployeeSummaryResponse`
+
+## GET /employees/birthdays
+
+Desc: Thông báo sinh nhật nhân sự trong kỳ.
+
+**Access:** Admin or HR
+
+**Rules:**
+- Lọc nhân sự có `birthDate` trùng tháng kỳ dữ liệu; sắp theo ngày sinh.
+- Các thẻ: Sinh nhật trong tháng / Đang hoạt động / Hôm nay.
+- Nhãn: `Sinh nhật hôm nay` khi trùng ngày hôm nay; ngược lại `Sắp sinh nhật`.
+- Kèm tuổi và tình trạng hoạt động.
+- Dữ liệu nguồn: cột ngày sinh trong hồ sơ nhân sự.
+
+**Request:** Query: `month`
+**Response:** `BirthdayListResponse`
+
+## GET /employees/{id}/revenues
+
+Desc: Theo dõi doanh thu Sale – Lương theo năm (ma trận 12 tháng theo một nhân sự).
+
+**Access:** Director, HR, TeamManager, RegionManager, Employee (không phải `accountant`)
+
+**Rules:**
+- Chỉ số theo 12 tháng: Doanh thu KPI, GDTC đã thu, Lương trước thuế, Thuế TNCN, Thu nhập sau thuế.
+- Phạm vi: `employee` → chỉ truy cập bản thân (hoặc dùng `/me/revenues`); `teamManager` → nhân sự thuộc team; `regionManager` → nhân sự thuộc khu vực; còn lại → toàn công ty.
+- Số liệu lương theo công thức `PayrollPerson` từng tháng.
+
+**Request:** Query: `year`
+**Response:** `EmployeeRevenueTrackingResponse`
+
 ## POST /employees
 
 Desc: Tạo hồ sơ nhân sự ban đầu.
@@ -58,7 +102,7 @@ Desc: Sửa một trường hồ sơ nhân sự.
 **Request:** `UpdateEmployeeRequest`
 **Response:** `EmployeeResponse`
 
-## PATCH /employees/{id}/coef
+## PATCH /employees/{id}/coefficient
 
 Desc: Đổi hệ số lương thủ công cho một nhân sự.
 

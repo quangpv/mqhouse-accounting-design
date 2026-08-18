@@ -1,15 +1,15 @@
 # Manager Payroll
 
-Prefix: `/manager-payroll` — Bảng lương Quản lý Team & Quản lý Khu Vực (QLKV). Phụ trợ: `/settings/region-profit-transfers` — Phân bổ lợi nhuận liên khu vực.
+Prefix: `/manager-payrolls` — Bảng lương Quản lý Team & Quản lý Khu Vực (QLKV). Phụ trợ: `/region-transfers` — Phân bổ lợi nhuận liên khu vực.
 
-- `month` luôn truyền qua query param; `{year}` giữ nguyên trong path.
-- Path param `{id}` (team) = id trong danh mục team; tên team chỉ dùng nội bộ (`teamManagerKpiPerformanceMap`).
+- `month`/`year` luôn truyền qua query param.
+- Path param `{id}` (team/khu vực) = id trong danh mục catalog; tên team/khu vực chỉ dùng nội bộ (`teamManagerKpiPerformanceMap`, `regionRules`).
 
 See [types.md](./types.md) for request/response schemas. See [README.md](./README.md) for RBAC matrix and state machine diagram.
 
 ---
 
-## GET /manager-payroll
+## GET /manager-payrolls
 
 Desc: Bảng lương quản lý team theo kỳ.
 
@@ -19,7 +19,7 @@ Desc: Bảng lương quản lý team theo kỳ.
 - `teamManager` → chỉ phiếu lương của chính mình:
   - PHIẾU LƯƠNG SALE PHÒNG (thu nhập sale của bản thân theo công thức bảng lương KPI).
   - PHIẾU LƯƠNG QUẢN LÝ TEAM: `Lương cơ bản + Lương KPI − Thuế TNCN`.
-- `regionManager` → chuyển sang dữ liệu lương QLKV (xem `GET /manager-payroll/region`).
+- `regionManager` → chuyển sang dữ liệu lương QLKV (xem `GET /manager-payrolls/regions`).
 - `director` → bảng lương quản lý team cho **mọi team**; lọc theo team/khu vực; dòng gồm Mã NV, Tên, Doanh Thu, Lương cơ bản, Lương KPI, Tổng lương, Hiệu suất KPI % (mặc định 100), Thuế, Net.
 - Công thức (bậc `ManagerSalaryRule`):
   - `revenueStep = floor(paidGdtc / 1.000.000) × 1.000.000`
@@ -32,7 +32,7 @@ Desc: Bảng lương quản lý team theo kỳ.
 **Request:** Query: `month`, `team?`, `region?`
 **Response:** `ManagerPayrollResponse`
 
-## PUT /manager-payroll/teams/{id}/kpi-performance
+## PUT /manager-payrolls/teams/{id}/kpi-performance
 
 Desc: Ghi đè hiệu suất KPI % cho một team.
 
@@ -45,7 +45,7 @@ Desc: Ghi đè hiệu suất KPI % cho một team.
 **Request:** `UpdateKpiPerformanceRequest`
 **Response:** 204 No Content
 
-## GET /manager-payroll/region
+## GET /manager-payrolls/regions
 
 Desc: Phiếu lương & bảng tích lũy lợi nhuận của Quản lý Khu Vực.
 
@@ -68,22 +68,23 @@ Desc: Phiếu lương & bảng tích lũy lợi nhuận của Quản lý Khu V�
 **Request:** Query: `month`, `region?`, `manager?`
 **Response:** `RegionManagerPayrollResponse`
 
-## PUT /manager-payroll/region-settings
+## PUT /manager-payrolls/regions/{id}/settings
 
-Desc: Cập nhật cấu hình lương QLKV cho một khu vực (hoặc cấp công ty).
+Desc: Cập nhật cấu hình lương QLKV cho một khu vực.
 
 **Access:** Director only
 
 **Rules:**
+- Path param `{id}` = id khu vực trong danh mục (server resolve sang tên khu vực nội bộ).
 - Chỉnh được: chi phí khu vực, dự án mang về, tỷ lệ lợi nhuận khu vực/công ty, % QLKV, % CEO, ghi đè lương QLKV, ghi đè lương CEO, danh sách team trực thuộc QLKV.
-- Cấp công ty: cập nhật `companyCost` (chi phí tổng công ty) áp cho mọi khu vực theo tỷ trọng doanh thu.
 - Gán team trực thuộc QLKV lưu vào `regionManagerTeams`.
+- Chi phí tổng công ty (`companyCost`) cập nhật qua `PUT /settings/manager-salary` (xem [settings.md](./settings.md)).
 - Mọi thay đổi ảnh hưởng lại toàn bộ phiếu lương QLKV của kỳ.
 
 **Request:** `UpdateRegionManagerSettingsRequest`
 **Response:** 204 No Content
 
-## GET /manager-payroll/region-profit-track/{year}
+## GET /manager-payrolls/regions/profit-tracking
 
 Desc: Theo dõi lợi nhuận Khu Vực - Công Ty theo năm (12 tháng).
 
@@ -91,12 +92,12 @@ Desc: Theo dõi lợi nhuận Khu Vực - Công Ty theo năm (12 tháng).
 
 **Rules:**
 - Mỗi QLKV một dòng: LN Khu Vực, LN Tháng, LN tích lũy quý/năm theo từng tháng; cộng dòng tổng công ty.
-- Dữ liệu từ chuỗi tính toán lợi nhuận theo tháng/quý/năm (xem `GET /manager-payroll/region`).
+- Dữ liệu từ chuỗi tính toán lợi nhuận theo tháng/quý/năm (xem `GET /manager-payrolls/regions`).
 
-**Request:** Path: `year`
+**Request:** Query: `year`
 **Response:** `RegionProfitTrackResponse`
 
-## POST /settings/region-profit-transfers
+## POST /region-transfers
 
 Desc: Tạo quy tắc phân bổ lợi nhuận liên khu vực.
 
@@ -110,7 +111,7 @@ Desc: Tạo quy tắc phân bổ lợi nhuận liên khu vực.
 **Request:** `CreateProfitTransferRequest`
 **Response:** `ProfitTransferResponse` (201)
 
-## PUT /settings/region-profit-transfers/{id}
+## PUT /region-transfers/{id}
 
 Desc: Sửa quy tắc phân bổ lợi nhuận liên khu vực.
 
@@ -123,7 +124,7 @@ Desc: Sửa quy tắc phân bổ lợi nhuận liên khu vực.
 **Request:** `UpdateProfitTransferRequest`
 **Response:** `ProfitTransferResponse`
 
-## DELETE /settings/region-profit-transfers/{id}
+## DELETE /region-transfers/{id}
 
 Desc: Xóa quy tắc phân bổ lợi nhuận liên khu vực.
 
@@ -135,7 +136,7 @@ Desc: Xóa quy tắc phân bổ lợi nhuận liên khu vực.
 **Request:** Không có body
 **Response:** 204 No Content
 
-## GET /manager-payroll/export
+## GET /manager-payrolls/export
 
 Desc: Xuất bảng lương QLKV ra file Excel.
 

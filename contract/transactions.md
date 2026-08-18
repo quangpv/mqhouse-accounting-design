@@ -117,6 +117,21 @@ Desc: Xuất danh sách giao dịch đang lọc ra file Excel.
 **Request:** Query: `TransactionFilter` + `month`
 **Response:** File `bang-giao-dich-mqhouse-<month>.xls`
 
+## GET /transactions/alerts
+
+Desc: Cảnh báo giao dịch cho kế toán: thiếu thông tin, quá hạn thanh toán, quá hạn báo GDTC.
+
+**Access:** Accountant or Admin
+
+**Rules:**
+- Nhóm 1 — Thiếu thông tin: giao dịch thiếu ít nhất một trường bắt buộc (Tình trạng, Ngày cọc, Khách hàng, SĐT, Dự án, Quận, Phòng, Giá phòng > 0, % HH > 0, Ngày GDTC dự kiến, Mã NV, Nhân sự, Team, Khu vực, Lịch hẹn thanh toán).
+- Nhóm 2 — Quá hạn thanh toán > 1 ngày: `daysLate(paymentDueDate, 1) > 0` và chưa thu hoa hồng.
+- Nhóm 3 — Quá hạn báo GDTC 15 ngày: `daysLate(expectedGdtcDate, 15) > 0` và chưa có `actualGdtcDate`.
+- Trả về từng nhóm kèm số lượng và danh sách giao dịch vi phạm.
+
+**Request:** Query: `month`
+**Response:** `AlertsResponse`
+
 ## GET /receipts
 
 Desc: Lập phiếu thu hoa hồng (phiếu thu HH) từ các giao dịch GDTC/đã thu phù hợp bộ lọc.
@@ -133,13 +148,14 @@ Desc: Lập phiếu thu hoa hồng (phiếu thu HH) từ các giao dịch GDTC/�
 **Request:** Query: `query?`, `ownerInfo?`, `team?`, `region?`, `status?`, `month?`, `receiptDate?`, `supportAmount?`, ...
 **Response:** `ReceiptResponse`
 
-## POST /transactions/receipt-sent
+## POST /receipts/{id}/send
 
 Desc: Xác nhận đã gửi phiếu thu — cập nhật `receiptSentDate` cho nhóm giao dịch tương ứng.
 
 **Access:** Accountant or Admin
 
 **Rules:**
+- Path param `{id}` = số phiếu thu (`receiptNo`).
 - Bị chặn nếu kỳ lương đã chốt — 409.
 - Với mỗi key `customer+project+room` trong danh sách, cập nhật `receiptSentDate = receiptDate || hôm nay` cho **mọi** giao dịch GDTC chưa hủy khớp key trong bộ lọc hiện tại.
 - Hành động hàng loạt theo nhóm; idempotent (gửi lại không đổi kết quả).
