@@ -63,7 +63,7 @@ Desc: Theo dõi doanh thu Sale – Lương theo năm cho **nhiều nhân sự c�
 **Access:** Director, HR, TeamManager, RegionManager, Employee (không phải `accountant`)
 
 **Rules:**
-- Mỗi phần t�� trong `people` là một nhân sự kèm 12 tháng chỉ số; `metrics` là tổng hợp của toàn bộ `people`.
+- Mỗi phần tử trong `people` là một nhân sự kèm 12 tháng chỉ số; `metrics` là tổng hợp của toàn bộ `people`.
 - Phạm vi: `employee` → chỉ bản thân; `teamManager` → nhân sự thuộc team; `regionManager` → nhân sự thuộc khu vực; còn lại → toàn công ty.
 - Bộ lọc `team` / `region` chỉ áp dụng cho admin/director/HR. Quản lý đã bị giới hạn theo phạm vi nên bộ lọc không thể mở rộng kết quả ra ngoài phạm vi của họ.
 - Số liệu lương theo công thức `PayrollPerson` từng tháng.
