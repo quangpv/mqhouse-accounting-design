@@ -137,6 +137,7 @@ Quy ước: `Y` = cho phép; `-` = không; `Y*` = chỉ phạm vi của mình (x
 | `GET /employees/summary` | Y | Y | - | Y | - | - | - | - |
 | `GET /employees/birthdays` | Y | - | - | Y | - | - | - | - |
 | `GET /employees/{id}/revenues` | Y | Y | - | Y | Y* | Y* | Y* | - |
+| `GET /employees/revenues` | Y | Y | - | Y | Y* | Y* | Y* | - |
 | `GET /payrolls` | Y | Y | Y | Y | Y* | Y* | Y* | - |
 | `POST /payrolls/close` | Y | Y | Y | - | - | - | - | - |
 | `PUT /payrolls/employees/{id}/deduction` | Y | Y | Y | - | - | - | - | - |
@@ -173,11 +174,13 @@ Quy ước: `Y` = cho phép; `-` = không; `Y*` = chỉ phạm vi của mình (x
 | `PUT /teams/{id}/manager` | Y | Y | - | Y | - | - | - | - |
 | `PUT /teams/{id}/region` | Y | Y | - | Y | - | - | - | - |
 | `GET /teams/{id}/revenues` | Y | Y | - | Y | - | Y | Y | - |
+| `GET /teams/revenues` | Y | Y | - | Y | - | Y | Y | - |
 | `GET /regions` | Y | Y | - | Y | - | - | - | - |
 | `POST /regions` | Y | Y | - | Y | - | - | - | - |
 | `DELETE /regions/{id}` | Y | Y | - | Y | - | - | - | - |
 | `PUT /regions/{id}/owner` | Y | Y | - | Y | - | - | - | - |
 | `GET /regions/{id}/revenues` | Y | Y | - | Y | - | Y | Y | - |
+| `GET /regions/revenues` | Y | Y | - | Y | - | Y | Y | - |
 | `GET /settings` | Y | Y | - | Y | - | - | - | - |
 | `PUT /settings/kpi` | Y | Y | - | Y | - | - | - | - |
 | `PUT /settings/manager-salary` | Y | Y | - | Y | - | - | - | - |

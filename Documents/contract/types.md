@@ -586,8 +586,23 @@ MeKpiResponse { kpiBonusInfo, kpiRules }
 MeAchievementsResponse { achievements: [{ month, content, coef }] }
 MeSalaryHistoryResponse { salaryHistory: [{ month, coef, note }] }
 EmployeeSummaryResponse { hslDistribution, headcountChanges, revenueByRegion, ... }
-EmployeeRevenueTrackingResponse { year, metrics: { kpiRevenue, paidGdtcRevenue, paidNetRevenue, incomeBeforeTax, tax, netIncome }[month 1..12], people: [...] }
-GroupRevenueTrackingResponse { year, metrics: { dealCount, depositRevenue, gdtcRevenue, kpiRevenue, paidGdtcRevenue, paidNetRevenue }[month], groups: [...] }
+
+// Ma trận 12 tháng của MỘT nhân sự — `/me/revenues`, `/employees/{id}/revenues`.
+EmployeeRevenueMetrics { month, kpiRevenue, paidGdtcRevenue, paidNetRevenue, incomeBeforeTax, tax, netIncome }
+EmployeeRevenueTrackingResponse { year, metrics: EmployeeRevenueMetrics[month 1..12] }
+
+// Ma trận 12 tháng của NHIỀU nhân sự — `/employees/revenues`.
+EmployeeRevenueRow { code, name, team, region, metrics: EmployeeRevenueMetrics[month 1..12] }
+EmployeeRevenueMatrixResponse { year, metrics: EmployeeRevenueMetrics[month 1..12], people: EmployeeRevenueRow[] }
+
+// Ma trận 12 tháng của MỘT nhóm — `/teams/{id}/revenues`, `/regions/{id}/revenues`.
+// `groups` chỉ là phân rã headcount; doanh thu theo nhóm nằm ở GroupRevenueMatrixResponse.
+GroupRevenueMetric { month, dealCount, depositRevenue, gdtcRevenue, kpiRevenue, paidGdtcRevenue, paidNetRevenue }
+GroupRow { team, region, headcount, metrics: GroupRevenueMetric[month 1..12] }
+GroupRevenueTrackingResponse { year, scope, metrics: GroupRevenueMetric[month 1..12], groups: GroupRow[] }
+
+// Ma trận 12 tháng của NHIỀU nhóm — `/teams/revenues`, `/regions/revenues`.
+GroupRevenueMatrixResponse { year, scope, metrics: GroupRevenueMetric[month 1..12], groups: GroupRow[] }
 BirthdayListResponse { month: Month, items: [{ code, name, team, region, birthDate, day, age, isToday, employmentStatus }] }
 ```
 

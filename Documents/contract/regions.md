@@ -60,6 +60,20 @@ Desc: Gán chủ sở hữu (Quản lý Khu Vực) cho khu vực.
 **Request:** `UpdateRegionOwnerRequest`
 **Response:** 204 No Content
 
+## GET /regions/revenues
+
+Desc: Theo dõi doanh thu của **toàn bộ khu vực** theo năm trong một response (ma trận 12 tháng × từng khu vực).
+
+**Access:** Director, HR, TeamManager, RegionManager (không phải `accountant`, không phải `employee`)
+
+**Rules:**
+- Mỗi phần tử trong `groups` là một khu vực kèm headcount và 12 tháng chỉ số; `metrics` là tổng hợp của toàn bộ `groups`.
+- Phạm vi: `regionManager` → chỉ khu vực của mình; `teamManager` → khu vực phụ trách của team mình; còn lại → toàn công ty.
+- Bộ lọc `team` chỉ áp dụng cho admin/director/HR, và nó thu hẹp **cả doanh thu tính trong dòng** chứ không chỉ headcount.
+
+**Request:** Query: `year`, `team?`
+**Response:** `GroupRevenueMatrixResponse`
+
 ## GET /regions/{id}/revenues
 
 Desc: Theo dõi doanh thu của khu vực theo năm (ma trận 12 tháng).
@@ -69,6 +83,7 @@ Desc: Theo dõi doanh thu của khu vực theo năm (ma trận 12 tháng).
 **Rules:**
 - Nhóm theo Khu vực + Team kèm số nhân sự; chỉ số theo 12 tháng: Tổng giao dịch, Doanh thu cọc, Doanh thu GDTC, Doanh thu KPI, GDTC đã thu.
 - Phạm vi: `regionManager` → chỉ khu vực của mình; `teamManager` → team thuộc khu vực phụ trách của mình; còn lại → toàn công ty.
+- `groups` ở response này chỉ là phân rã headcount, không chứa doanh thu theo từng nhóm (xem `GroupRevenueMatrixResponse`).
 
 **Request:** Query: `year`
 **Response:** `GroupRevenueTrackingResponse`

@@ -56,6 +56,21 @@ Desc: Thông báo sinh nhật nhân sự trong kỳ.
 **Request:** Query: `month`
 **Response:** `BirthdayListResponse`
 
+## GET /employees/revenues
+
+Desc: Theo dõi doanh thu Sale – Lương theo năm cho **nhiều nhân sự cùng lúc** (ma trận 12 tháng × từng người). Đây là endpoint màn hình "Theo Dõi Doanh Thu Sale - Lương" dùng; `/employees/{id}/revenues` chỉ trả về một người.
+
+**Access:** Director, HR, TeamManager, RegionManager, Employee (không phải `accountant`)
+
+**Rules:**
+- Mỗi phần t�� trong `people` là một nhân sự kèm 12 tháng chỉ số; `metrics` là tổng hợp của toàn bộ `people`.
+- Phạm vi: `employee` → chỉ bản thân; `teamManager` → nhân sự thuộc team; `regionManager` → nhân sự thuộc khu vực; còn lại → toàn công ty.
+- Bộ lọc `team` / `region` chỉ áp dụng cho admin/director/HR. Quản lý đã bị giới hạn theo phạm vi nên bộ lọc không thể mở rộng kết quả ra ngoài phạm vi của họ.
+- Số liệu lương theo công thức `PayrollPerson` từng tháng.
+
+**Request:** Query: `year`, `team?`, `region?`
+**Response:** `EmployeeRevenueMatrixResponse`
+
 ## GET /employees/{id}/revenues
 
 Desc: Theo dõi doanh thu Sale – Lương theo năm (ma trận 12 tháng theo một nhân sự).

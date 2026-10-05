@@ -72,6 +72,20 @@ Desc: Đặt khu vực mặc định cho team.
 **Request:** `UpdateTeamRegionRequest`
 **Response:** 204 No Content
 
+## GET /teams/revenues
+
+Desc: Theo dõi doanh thu của **toàn bộ team** theo năm trong một response (ma trận 12 tháng × từng team). Đây là endpoint màn hình "Theo Dõi Doanh Thu Team - Khu Vực" dùng; `/teams/{id}/revenues` chỉ trả về một team.
+
+**Access:** Director, HR, TeamManager, RegionManager (không phải `accountant`, không phải `employee`)
+
+**Rules:**
+- Mỗi phần tử trong `groups` là một team kèm headcount và 12 tháng chỉ số; `metrics` là tổng hợp của toàn bộ `groups`.
+- Phạm vi: `teamManager` → chỉ team của mình; `regionManager` → các team thuộc khu vực phụ trách; còn lại → toàn công ty.
+- Bộ lọc `region` chỉ áp dụng cho admin/director/HR.
+
+**Request:** Query: `year`, `region?`
+**Response:** `GroupRevenueMatrixResponse`
+
 ## GET /teams/{id}/revenues
 
 Desc: Theo dõi doanh thu của team theo năm (ma trận 12 tháng).
@@ -81,6 +95,7 @@ Desc: Theo dõi doanh thu của team theo năm (ma trận 12 tháng).
 **Rules:**
 - Nhóm theo Team kèm số nhân sự; chỉ số theo 12 tháng: Tổng giao dịch, Doanh thu cọc, Doanh thu GDTC, Doanh thu KPI, GDTC đã thu.
 - Phạm vi: `teamManager` → chỉ team của mình (không lọc team/khác); `regionManager` → team thuộc khu vực phụ trách; còn lại → toàn công ty.
+- `groups` ở response này chỉ là phân rã headcount, không chứa doanh thu theo từng nhóm (xem `GroupRevenueMatrixResponse`).
 
 **Request:** Query: `year`
 **Response:** `GroupRevenueTrackingResponse`
